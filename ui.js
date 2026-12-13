@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 /* Oberfläche im iOS-Stil: Large Titles, gruppierte Listen, Systemfarben, SF-ähnliche Symbole */
 
 /* ================= Symbole ================= */
@@ -233,7 +233,8 @@ function viewWorkout() {
       + `<div class="cell"><div class="grow"><div class="body">${esc(fb.value)}</div><div class="sub">${lastV != null ? `Letztes Mal: ${fmtKg(lastV)} – versuch etwas mehr!` : 'Trag ein, was du geschafft hast'}</div></div>
           <input type="text" inputmode="decimal" class="fit-input" id="fit-value" value="${c.fitness.value ?? ''}" placeholder="${lastV != null ? fmtKg(lastV) : '–'}" aria-label="${esc(fb.value)}">
           <button class="check ${c.fitness.done ? 'on' : ''}" data-action="toggle-fitness" aria-label="Fitness-Block erledigt">${ICON.check}</button></div>`)
-      + `<p class="section-footer">${fb.kind === 'Mobilität' ? 'Ruhig atmen und in die Dehnung hineinentspannen – nie in den Schmerz. Beweglichkeit verbessert sich mit Regelmäßigkeit.' : 'Hier geht es um Kondition, Kraftausdauer und einen stabilen Rumpf – nicht um Maximalgewicht. Wähle leichte Hanteln, mit denen du sauber in Bewegung bleibst. Tipp: Stell dir einen Timer auf dem iPhone.'}</p></section>`;
+      + (fb.timer && !isHome(c.workout) ? `<button class="btn-filled pl-start fit-timer" data-action="fit-timer">${ICON.play}&nbsp;${c.fitPlayer?.idx > 0 ? 'Timer fortsetzen' : 'Timer starten'}</button>` : '')
+      + `<p class="section-footer">${fb.kind === 'Mobilität' ? 'Ruhig atmen und in die Dehnung hineinentspannen – nie in den Schmerz. Beweglichkeit verbessert sich mit Regelmäßigkeit.' : 'Hier geht es um Kondition, Kraftausdauer und einen stabilen Rumpf – nicht um Maximalgewicht. Wähle leichte Hanteln, mit denen du sauber in Bewegung bleibst.'}</p></section>`;
   }
   out += `<button class="btn-filled" data-action="finish">Training beenden</button>
     <button class="btn-plain destructive" data-action="discard">Training verwerfen</button>`;
@@ -570,6 +571,7 @@ document.addEventListener('click', (ev) => {
     }
     case 'howto': openHowto(t.dataset.ex, t.dataset.back); break;
     case 'player': syncInputs(); save(); PLAYER.open(); break;
+    case 'fit-timer': syncInputs(); save(); closeSheet(); PLAYER.open('fitness'); break;
     case 'fitness': openFitness(t.dataset.id); break;
     case 'swap': openSwap(i); break;
     case 'finish': syncInputs(); if (confirm('Training beenden und speichern?')) finishWorkout(); break;
@@ -706,7 +708,8 @@ function openFitness(id) {
         <div class="fit-fig">${FIG.svg(it.id, { anim: true })}</div>
         <div class="grow"><div class="sub">${k + 1}. Übung · ${esc(it.dose)}</div><div class="headline">${esc(exInfo(it.id).name)}</div>
         <div class="sub">${esc(d?.muscles || '')}</div><span class="btn-link">${ICON.info}Anleitung</span></div></button>`;
-    }).join('')), 'Tippe auf eine Übung für die Schritt-für-Schritt-Anleitung und Videos.')}`;
+    }).join('')), 'Tippe auf eine Übung für die Schritt-für-Schritt-Anleitung und Videos.')}
+    ${fb.timer && state.current?.fitness?.id === fb.id && !isHome(state.current.workout) ? `<button class="btn-filled pl-start" data-action="fit-timer">${ICON.play}&nbsp;Timer starten</button>` : ''}`;
   $('#sheet').classList.add('show');
   $('#sheet-body').scrollTop = 0;
 }

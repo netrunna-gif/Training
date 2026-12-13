@@ -418,3 +418,4 @@ body.player-open .tabbar, body.player-open .rest { display: none; }
 .pl-add { grid-column: 1 / -1; padding: 6px; }
 .pl-next { text-align: center; font-size: 14px; color: var(--label2); padding-top: 6px; }
 .pl-start { display: flex; align-items: center; justify-content: center; }
+.fit-timer { margin-top: 12px; background: var(--red); }
