@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 /* Oberfläche im iOS-Stil: Large Titles, gruppierte Listen, Systemfarben, SF-ähnliche Symbole */
 
 /* ================= Symbole ================= */
@@ -126,15 +126,14 @@ function viewHome() {
     const prevId = lastS && lastExerciseInSlot(lastS, slot);
     const isChange = prevId && prevId !== id;
     const wt = s.weight ? fmtKg(s.weight) + ' kg' : '–';
-    return `<div class="cell cell-link" data-action="howto" data-ex="${id}"><span class="thumb">${FIG.svg(id)}</span><div class="grow"><div class="body">${esc(e.name)} ${badge(s.status)}</div>
+    return `<div class="cell cell-link" data-action="howto" data-ex="${id}"><div class="grow"><div class="body">${esc(e.name)} ${badge(s.status)}</div>
       <div class="sub">${esc(slot.label)}${isChange ? ' · <span class="tint-purple">neu diese Woche</span>' : ''}</div></div>
       <div class="value"><div>${wt}</div><div class="sub">${e.sets} × ${e.reps[0]}–${e.reps[1]}</div></div></div>`;
   }).join('');
   const other = w === 'A' ? 'B' : 'A';
   const fit = fitnessFor(state.sessions.filter((x) => !isHome(x.workout)).length);
   const cardioRow = `<div class="cell cell-link" data-action="fitness" data-id="${fit.id}"><span class="cell-icon tint-red">${ICON.heart}</span><div class="grow"><div class="body">Fitness: ${esc(fit.name)}</div>
-      <div class="sub">${esc(fit.kind)} · ca. 12 Min. · ${fit.items.map((it) => esc(exInfo(it.id).name)).join(', ')}</div>
-      <div class="thumb-row">${fit.items.map((it) => `<span class="thumb">${FIG.svg(it.id)}</span>`).join('')}</div></div>${ICON.chevron}</div>`;
+      <div class="sub">${esc(fit.kind)} · ca. 12 Min. · ${fit.items.map((it) => esc(exInfo(it.id).name)).join(', ')}</div></div>${ICON.chevron}</div>`;
   out += section('Nächstes Training', list(`<div class="cell"><div class="grow">
         <div class="title2">${esc(plan.name)}</div><div class="sub">${esc(plan.focus)}</div></div>
         <span class="pill">Woche ${count + 1}</span></div>${rows}${cardioRow}`)
@@ -144,8 +143,7 @@ function viewHome() {
     + 'Ablauf: 5–7 Min. Aufwärmen · ca. 40 Min. Kraft · ca. 12 Min. Fitness = ca. 60 Min.');
   const hw = nextHome(); const hp = WORKOUTS[hw];
   out += section('Kein Studio heute?', list(`<div class="cell"><span class="cell-icon tint-purple">${ICON.home}</span><div class="grow">
-        <div class="headline">${esc(hp.name)} · Kraft & Mobilität</div><div class="sub">Nur Körpergewicht & Yogamatte · ca. 60 Min.</div>
-        <div class="thumb-row">${hp.slots.map((sl) => `<span class="thumb">${FIG.svg(slotExercise(hw, sl))}</span>`).join('')}</div></div></div>`)
+        <div class="headline">${esc(hp.name)} · Kraft & Mobilität</div><div class="sub">Nur Körpergewicht & Yogamatte · ca. 60 Min.</div></div></div>`)
     + `<button class="btn-filled purple" data-action="start" data-w="${hw}">Zuhause trainieren</button>`,
     'Ablauf: 8 Min. Mobilitäts-Warm-up · ca. 35 Min. Kraft mit Mobilität in den Satzpausen · ca. 15 Min. Mobilitäts-Flow. Steigerung über schwierigere Stufen statt Gewicht.');
   return out;
@@ -181,7 +179,7 @@ function viewWorkout() {
       'Die App führt dich mit Timer durch alle Übungen, Sätze und Pausen. Zwischen den Übungen wartet sie, bis du startest. Du kannst auch ohne Timer unten in der Liste abhaken.');
   }
   out += isHome(c.workout)
-    ? section('1 · Mobilitäts-Warm-up (ca. 8 Min.)', list(WARMUP_HOME.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}"><span class="thumb">${FIG.svg(it.id, { anim: true })}</span>
+    ? section('1 · Mobilitäts-Warm-up (ca. 8 Min.)', list(WARMUP_HOME.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}">
         <div class="grow"><div class="body">${esc(exInfo(it.id).name)}</div><div class="sub">${esc(it.dose)}</div></div>${ICON.chevron}</button>`).join('')),
       'Macht Gelenke und Wirbelsäule beweglich und bereitet dich auf die Kraftübungen vor. Tippe auf eine Übung für die Anleitung.')
     : section('1 · Aufwärmen (5–7 Min.)', list(WARMUP.map((w) => `<div class="cell"><span class="cell-icon tint-orange">${ICON.flame}</span><div class="grow body">${esc(w)}</div></div>`).join('')),
@@ -204,14 +202,10 @@ function viewWorkout() {
     return `<section class="section" id="ex-${i}"><h2 class="section-header">${i === 0 ? '2 · Kraft – ' : ''}${i + 1}. ${esc(slot?.label || '')}</h2>
       <div class="list ${complete ? 'complete' : ''}">
         <div class="cell"><div class="grow"><div class="headline">${esc(E.name)}${complete ? ` <span class="done-mark">${ICON.check}</span>` : ''}</div>
-          <div class="sub">${slot?.ladder ? `Stufe ${slotOptions(slot).indexOf(e.exId) + 1} von ${slotOptions(slot).length} · ` : ''}Ziel ${E.sets} × ${E.reps[0]}–${E.reps[1]} ${E.unit}.${last ? ' · Zuletzt ' + esc(setsTxt(last.sets)) : ''}</div></div>
+          <div class="sub">${FIG.def(e.exId)?.muscles ? esc(FIG.def(e.exId).muscles) + '<br>' : ''}${slot?.ladder ? `Stufe ${slotOptions(slot).indexOf(e.exId) + 1} von ${slotOptions(slot).length} · ` : ''}Ziel ${E.sets} × ${E.reps[0]}–${E.reps[1]} ${E.unit}.${last ? ' · Zuletzt ' + esc(setsTxt(last.sets)) : ''}</div></div>
           <button class="circle-btn" data-action="swap" data-i="${i}" aria-label="Übung tauschen">${ICON.swap}</button></div>
-        <button class="cell fig-cell" data-action="howto" data-ex="${e.exId}">
-          <div class="fig-box">${FIG.svg(e.exId, { anim: true })}</div>
-          <div class="grow fig-info"><div class="sub">Trainiert</div><div class="body strong">${esc(FIG.def(e.exId)?.muscles || '')}</div>
-          <span class="btn-link">${ICON.info}So geht's</span></div></button>
         <div class="cell hint ${s.status}">${hintIcon}<span>${esc(s.note)}</span></div>
-        ${slot?.mobility ? `<button class="cell cell-link mob-cell" data-action="howto" data-ex="${slot.mobility.id}"><span class="thumb">${FIG.svg(slot.mobility.id, { anim: true })}</span>
+        ${slot?.mobility ? `<button class="cell cell-link mob-cell" data-action="howto" data-ex="${slot.mobility.id}">
           <div class="grow"><div class="sub tint-purple">In jeder Satzpause: Mobilität</div><div class="body">${esc(exInfo(slot.mobility.id).name)}</div><div class="sub">${esc(slot.mobility.dose)}</div></div>${ICON.chevron}</button>` : ''}
         ${i === 0 && warmupSets(e.exId, s.weight) ? `<div class="cell hint">${ICON.flame}<span>Aufwärmen: ${warmupSets(e.exId, s.weight).map((x) => `${fmtKg(x.w)} kg × ${x.r}`).join(', danach ')} – nicht abhaken.</span></div>` : ''}
         ${plateau(e.exId) ? `<div class="cell hint down">${ICON.repeat}<span>3 Einheiten ohne Fortschritt – probier eine andere Übung (⇄).</span></div>` : ''}
@@ -219,7 +213,8 @@ function viewWorkout() {
         ${rows}
         <div class="cell cell-actions">
           <button class="btn-link" data-action="add-set" data-i="${i}">${ICON.plus}Satz</button>
-          <button class="btn-link" data-action="howto" data-ex="${e.exId}">${ICON.play}Anleitung</button></div>
+          <button class="btn-link" data-action="howto" data-ex="${e.exId}">${ICON.info}Anleitung</button>
+          <a class="btn-link" href="${ytUrl(e.exId)}" target="_blank" rel="noopener">${ICON.play}Video</a></div>
       </div></section>`;
   }).join('');
   const fb = fitnessById(c.fitness?.id);
@@ -228,7 +223,7 @@ function viewWorkout() {
     out += `<section class="section" id="fitness"><h2 class="section-header">3 · ${fb.kind === 'Mobilität' ? 'Mobilitäts-Flow' : 'Fitness – ' + esc(fb.kind)} (ca. ${fb.minutes || 12} Min.)</h2>` + list(
       `<button class="cell cell-link ${c.fitness.done ? 'cardio-done' : ''}" data-action="fitness" data-id="${fb.id}">${fbIcon(fb)}
         <div class="grow"><div class="headline">${esc(fb.name)}</div><div class="sub">${esc(fb.detail)}</div><span class="btn-link">${ICON.play}Alle Übungen ansehen</span></div></button>`
-      + fb.items.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}"><span class="thumb">${FIG.svg(it.id, { anim: true })}</span>
+      + fb.items.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}">
           <div class="grow"><div class="body">${esc(exInfo(it.id).name)}</div><div class="sub">${esc(it.dose)}</div></div>${ICON.chevron}</button>`).join('')
       + `<div class="cell"><div class="grow"><div class="body">${esc(fb.value)}</div><div class="sub">${lastV != null ? `Letztes Mal: ${fmtKg(lastV)} – versuch etwas mehr!` : 'Trag ein, was du geschafft hast'}</div></div>
           <input type="text" inputmode="decimal" class="fit-input" id="fit-value" value="${c.fitness.value ?? ''}" placeholder="${lastV != null ? fmtKg(lastV) : '–'}" aria-label="${esc(fb.value)}">
@@ -383,7 +378,7 @@ function viewPlan() {
     const nOn = slot.options.filter((id) => !state.excluded[id]).length;
     const variants = slot.options.map((id) => `<label class="variant"><span>${esc(ex(id).name)}</span>
         <input type="checkbox" class="switch" data-action="exclude" data-ex="${id}" ${state.excluded[id] ? '' : 'checked'}></label>`).join('');
-    return `<div class="cell slot-cell"><button class="thumb" data-action="howto" data-ex="${cur}" aria-label="Anleitung">${FIG.svg(cur)}</button><div class="grow">
+    return `<div class="cell slot-cell"><div class="grow">
         <div class="sub">${esc(slot.label)} · ${slot.ladder ? 'steigert sich in Stufen' : slot.main ? 'Grundübung' : 'wechselt wöchentlich'}${ov ? ' · manuell gewählt' : ''}</div>
         <label class="slot-select"><select data-action="override" data-slot="${slot.id}">${opts}</select>${ICON.chevron}</label>
         <div class="sub">${E.sets} × ${E.reps[0]}–${E.reps[1]} ${E.unit}.${E.type === 'bw' ? '' : ` · Steigerung
@@ -685,7 +680,7 @@ function openSwap(i) {
     <div class="grabber"></div>
     <div class="sheet-nav"><span></span><div class="headline">Übung tauschen</div><button class="btn-link strong" data-action="close-sheet">Abbrechen</button></div>
     <p class="sub center">Gerät besetzt oder Lust auf Abwechslung? Alternative für „${esc(slot.label)}“:</p>
-    ${list(opts.map((id) => `<div class="cell"><span class="thumb">${FIG.svg(id)}</span><div class="grow"><div class="body">${esc(ex(id).name)}</div>
+    ${list(opts.map((id) => `<div class="cell"><div class="grow"><div class="body">${esc(ex(id).name)}</div>
       <div class="sub">${ex(id).sets} × ${ex(id).reps[0]}–${ex(id).reps[1]} · Vorschlag ${fmtKg(suggestion(id).weight)} kg</div></div>
       <div class="swap-btns"><button class="btn-small gray" data-action="pick-swap" data-i="${i}" data-ex="${id}">Heute</button>
       <button class="btn-small" data-action="pick-swap" data-i="${i}" data-ex="${id}" data-keep="1">Bis Wechsel</button></div></div>`).join(''))}
@@ -705,7 +700,6 @@ function openFitness(id) {
     ${section(`Die ${fb.items.length} Übungen`, list(fb.items.map((it, k) => {
       const d = FIG.def(it.id);
       return `<button class="cell cell-link fit-item" data-action="howto" data-ex="${it.id}" data-back="${fb.id}">
-        <div class="fit-fig">${FIG.svg(it.id, { anim: true })}</div>
         <div class="grow"><div class="sub">${k + 1}. Übung · ${esc(it.dose)}</div><div class="headline">${esc(exInfo(it.id).name)}</div>
         <div class="sub">${esc(d?.muscles || '')}</div><span class="btn-link">${ICON.info}Anleitung</span></div></button>`;
     }).join('')), 'Tippe auf eine Übung für die Schritt-für-Schritt-Anleitung und Videos.')}
@@ -714,19 +708,23 @@ function openFitness(id) {
   $('#sheet-body').scrollTop = 0;
 }
 
+function ytUrl(exId) {
+  const E = exInfo(exId);
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(E.name.replace(/[()]/g, '') + ' Übung richtige Ausführung');
+}
+
 function openHowto(exId, backTo) {
   const E = exInfo(exId); const d = FIG.def(exId);
-  const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(E.name.replace(/[()]/g, '') + ' Übung Ausführung');
+  const yt = ytUrl(exId);
   const typ = { free: 'Freihantel', machine: 'Geführte Maschine', cable: 'Kabelzug', cardio: 'Cardio-Gerät', bw: 'Körpergewicht', mob: 'Mobilität · Matte' }[E.type] || '';
   $('#sheet-body').innerHTML = `
     <div class="grabber"></div>
     <div class="sheet-nav">${backTo ? `<button class="btn-link sheet-back" data-action="fitness" data-id="${backTo}">‹ Zurück</button>` : '<span></span>'}<div class="headline">Anleitung</div><button class="btn-link strong" data-action="close-sheet">Fertig</button></div>
-    <div class="howto-fig">${FIG.svg(exId, { anim: true })}</div>
-    <div class="title2 center">${esc(E.name)}</div>
+    <div class="title2 center howto-title">${esc(E.name)}</div>
     <p class="sub center">${esc(typ)}${d ? ' · ' + esc(d.muscles) : ''}</p>
+    <a class="btn-filled yt" href="${yt}" target="_blank" rel="noopener">${ICON.play}&nbsp;Video auf YouTube ansehen</a>
     ${d ? section('So geht\'s', list(d.steps.map((st, k) => `<div class="cell"><span class="step-no">${k + 1}</span><div class="grow body">${esc(st)}</div></div>`).join(''))) : ''}
     ${E.tip ? section('Tipp', list(`<div class="cell"><span class="cell-icon tint-orange">${ICON.sparkle}</span><div class="grow body">${esc(E.tip)}</div></div>`)) : ''}
-    <a class="btn-filled yt" href="${yt}" target="_blank" rel="noopener">${ICON.play}&nbsp;Videos auf YouTube ansehen</a>
     <p class="section-footer center">Unsicher? Frag das McFit-Personal, dir die Übung einmal zu zeigen.</p>`;
   $('#sheet-body').scrollTop = 0;
   $('#sheet').classList.add('show');

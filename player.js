@@ -284,7 +284,7 @@ const PLAYER = (() => {
           <svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="${R}" class="pl-track"/>
             <circle cx="140" cy="140" r="${R}" class="pl-arc" id="pl-arc" stroke-dasharray="${CIRC}" stroke-dashoffset="0" transform="rotate(-90 140 140)"/></svg>
           <div class="pl-ring-in">
-            ${s.ex ? `<div class="pl-fig">${FIG.svg(s.ex, { anim: true })}</div>` : `<div class="pl-check">${ICON.check}</div>`}
+            ${s.kind === 'done' ? `<div class="pl-check">${ICON.check}</div>` : ''}
             <div class="pl-time" id="pl-time">${s.sec ? fmt(remain) : s.kind === 'work' ? '0:00' : ''}</div>
             <div class="pl-label" style="color:${color}">${label}</div>
           </div>

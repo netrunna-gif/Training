@@ -419,3 +419,4 @@ body.player-open .tabbar, body.player-open .rest { display: none; }
 .pl-next { text-align: center; font-size: 14px; color: var(--label2); padding-top: 6px; }
 .pl-start { display: flex; align-items: center; justify-content: center; }
 .fit-timer { margin-top: 12px; background: var(--red); }
+.sheet-card a.yt { margin: 14px 0 24px; }
