@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 /* Oberfläche im iOS-Stil: Large Titles, gruppierte Listen, Systemfarben, SF-ähnliche Symbole */
 
 /* ================= Symbole ================= */
@@ -132,7 +132,7 @@ function viewHome() {
   }).join('');
   const other = w === 'A' ? 'B' : 'A';
   const fit = fitnessFor(state.sessions.filter((x) => !isHome(x.workout)).length);
-  const cardioRow = `<div class="cell cell-link" data-action="fitness" data-id="${fit.id}"><span class="cell-icon tint-red">${ICON.heart}</span><div class="grow"><div class="body">Fitness: ${esc(fit.name)}</div>
+  const cardioRow = `<div class="cell cell-link" data-action="fitness" data-id="${fit.id}"><span class="cell-icon tint-red">${ICON.heart}</span><div class="grow"><div class="body">Ausdauer: ${esc(fit.name)}</div>
       <div class="sub">${esc(fit.kind)} · ca. 12 Min. · ${fit.items.map((it) => esc(exInfo(it.id).name)).join(', ')}</div></div>${ICON.chevron}</div>`;
   out += section('Nächstes Training', list(`<div class="cell"><div class="grow">
         <div class="title2">${esc(plan.name)}</div><div class="sub">${esc(plan.focus)}</div></div>
@@ -140,7 +140,7 @@ function viewHome() {
     + `<button class="btn-filled" data-action="start" data-w="${w}">Training starten</button>
        <button class="btn-plain" data-action="start" data-w="${other}">Stattdessen ${esc(WORKOUTS[other].name)}</button>`,
     (changed ? `${changed} Übung${changed > 1 ? 'en' : ''} gegenüber letzter Woche gewechselt. ` : '')
-    + 'Ablauf: 5–7 Min. Aufwärmen · ca. 40 Min. Kraft · ca. 12 Min. Fitness = ca. 60 Min.');
+    + 'Ablauf: ca. 45 Min. Gerätetraining (je Gerät ein leichter Aufwärm-Durchlauf) · ca. 12 Min. Ausdauer mit Matte, Kurzhanteln & Kettlebells.');
   const hw = nextHome(); const hp = WORKOUTS[hw];
   out += section('Kein Studio heute?', list(`<div class="cell"><span class="cell-icon tint-purple">${ICON.home}</span><div class="grow">
         <div class="headline">${esc(hp.name)} · Kraft & Mobilität</div><div class="sub">Nur Körpergewicht & Yogamatte · ca. 60 Min.</div></div></div>`)
@@ -182,8 +182,7 @@ function viewWorkout() {
     ? section('1 · Mobilitäts-Warm-up (ca. 8 Min.)', list(WARMUP_HOME.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}">
         <div class="grow"><div class="body">${esc(exInfo(it.id).name)}</div><div class="sub">${esc(it.dose)}</div></div>${ICON.chevron}</button>`).join('')),
       'Macht Gelenke und Wirbelsäule beweglich und bereitet dich auf die Kraftübungen vor. Tippe auf eine Übung für die Anleitung.')
-    : section('1 · Aufwärmen (5–7 Min.)', list(WARMUP.map((w) => `<div class="cell"><span class="cell-icon tint-orange">${ICON.flame}</span><div class="grow body">${esc(w)}</div></div>`).join('')),
-    'Ohne Cardio-Gerät: bringt Gelenke und Muskeln auf Betriebstemperatur und senkt das Verletzungsrisiko.');
+    : '';
 
   out += c.exercises.map((e, i) => {
     const E = ex(e.exId); const s = e.suggestion;
@@ -199,7 +198,7 @@ function viewWorkout() {
         <input type="text" inputmode="numeric" value="${set.r ?? ''}" placeholder="${s.reps}" data-field="r" data-i="${i}" data-j="${j}" aria-label="${E.unit} Satz ${j + 1}">
         <button class="check" data-action="toggle-set" data-i="${i}" data-j="${j}" aria-label="Satz abhaken">${ICON.check}</button>
       </div>`).join('');
-    return `<section class="section" id="ex-${i}"><h2 class="section-header">${i === 0 ? '2 · Kraft – ' : ''}${i + 1}. ${esc(slot?.label || '')}</h2>
+    return `<section class="section" id="ex-${i}"><h2 class="section-header">${i === 0 ? (isHome(c.workout) ? '2 · Kraft – ' : '1 · Kraft – ') : ''}${i + 1}. ${esc(slot?.label || '')}</h2>
       <div class="list ${complete ? 'complete' : ''}">
         <div class="cell"><div class="grow"><div class="headline">${esc(E.name)}${complete ? ` <span class="done-mark">${ICON.check}</span>` : ''}</div>
           <div class="sub">${FIG.def(e.exId)?.muscles ? esc(FIG.def(e.exId).muscles) + '<br>' : ''}${slot?.ladder ? `Stufe ${slotOptions(slot).indexOf(e.exId) + 1} von ${slotOptions(slot).length} · ` : ''}Ziel ${E.sets} × ${E.reps[0]}–${E.reps[1]} ${E.unit}.${last ? ' · Zuletzt ' + esc(setsTxt(last.sets)) : ''}</div></div>
@@ -207,7 +206,7 @@ function viewWorkout() {
         <div class="cell hint ${s.status}">${hintIcon}<span>${esc(s.note)}</span></div>
         ${slot?.mobility ? `<button class="cell cell-link mob-cell" data-action="howto" data-ex="${slot.mobility.id}">
           <div class="grow"><div class="sub tint-purple">In jeder Satzpause: Mobilität</div><div class="body">${esc(exInfo(slot.mobility.id).name)}</div><div class="sub">${esc(slot.mobility.dose)}</div></div>${ICON.chevron}</button>` : ''}
-        ${i === 0 && warmupSets(e.exId, s.weight) ? `<div class="cell hint">${ICON.flame}<span>Aufwärmen: ${warmupSets(e.exId, s.weight).map((x) => `${fmtKg(x.w)} kg × ${x.r}`).join(', danach ')} – nicht abhaken.</span></div>` : ''}
+        ${!isHome(c.workout) && warmupHint(e.exId, s.weight) ? `<div class="cell hint">${ICON.flame}<span>${warmupHint(e.exId, s.weight)}</span></div>` : ''}
         ${plateau(e.exId) ? `<div class="cell hint down">${ICON.repeat}<span>3 Einheiten ohne Fortschritt – probier eine andere Übung (⇄).</span></div>` : ''}
         <div class="set-head ${bwEx ? 'bw' : ''}"><span>Satz</span>${bwEx ? '' : '<span>kg</span>'}<span>${E.unit === 'Sek' ? 'Sekunden' : E.unit + '.'}</span><span></span></div>
         ${rows}
@@ -220,7 +219,7 @@ function viewWorkout() {
   const fb = fitnessById(c.fitness?.id);
   if (fb) {
     const lastV = lastFitnessValue(fb.id);
-    out += `<section class="section" id="fitness"><h2 class="section-header">3 · ${fb.kind === 'Mobilität' ? 'Mobilitäts-Flow' : 'Fitness – ' + esc(fb.kind)} (ca. ${fb.minutes || 12} Min.)</h2>` + list(
+    out += `<section class="section" id="fitness"><h2 class="section-header">${isHome(c.workout) ? '3' : '2'} · ${fb.kind === 'Mobilität' ? 'Mobilitäts-Flow' : 'Ausdauer – ' + esc(fb.kind)} (ca. ${fb.minutes || 12} Min.)</h2>` + list(
       `<button class="cell cell-link ${c.fitness.done ? 'cardio-done' : ''}" data-action="fitness" data-id="${fb.id}">${fbIcon(fb)}
         <div class="grow"><div class="headline">${esc(fb.name)}</div><div class="sub">${esc(fb.detail)}</div><span class="btn-link">${ICON.play}Alle Übungen ansehen</span></div></button>`
       + fb.items.map((it) => `<button class="cell cell-link" data-action="howto" data-ex="${it.id}">
@@ -278,9 +277,20 @@ function volTile(s) {
   return `<div class="tile"><span class="tile-label">Wiederholungen</span><span class="tile-value tint-orange">${reps}</span></div>`;
 }
 
+// Aufwärm-Durchlauf am jeweiligen Gerät (Studio)
+function warmupHint(exId, weight) {
+  const E = ex(exId); const inc = incOf(exId);
+  if (E.type === 'bw' || E.unit === 'Sek') return null;
+  if (inc < 0) return 'Aufwärmen am Gerät: 1 × 10 mit mehr Unterstützung – nicht abhaken.';
+  if (!weight) return 'Aufwärmen am Gerät: 1 × 10 leicht – nicht abhaken.';
+  const step = Math.abs(inc) || 2.5;
+  const w = Math.max(step, roundTo(weight * 0.5, step));
+  return `Aufwärmen am Gerät: 1 × 10 mit ca. ${fmtKg(w)} kg – nicht abhaken.`;
+}
+
 function cardioCell(s) {
   const fb = s.fitness && fitnessById(s.fitness.id);
-  return fb ? `<div class="cell">${fbIcon(fb)}<div class="grow"><div class="body">${fb.kind === 'Mobilität' ? 'Mobilität' : 'Fitness'}: ${esc(fb.name)}</div>
+  return fb ? `<div class="cell">${fbIcon(fb)}<div class="grow"><div class="body">${fb.kind === 'Mobilität' ? 'Mobilität' : 'Ausdauer'}: ${esc(fb.name)}</div>
     <div class="sub">${s.fitness.value != null ? `${fmtKg(s.fitness.value)} ${esc(fb.value)}` : 'erledigt'}</div></div></div>` : '';
 }
 
@@ -400,7 +410,7 @@ function viewPlan() {
       + feat(ICON.flame, 'orange', 'Anstrengend, aber nicht bis zum Versagen', 'Jeder Satz endet mit 2–3 Wdh. Reserve. Das reicht für Muskelaufbau, schont Gelenke und lässt Energie für den Fitness-Teil.')
       + feat(ICON.sparkle, 'purple', 'Dehnung unter Last', 'Übungen, die den Muskel in gedehnter Position belasten, bauen nachweislich mehr auf: Beinbeuger sitzend statt liegend, Trizeps über Kopf, Schrägbank-Curls, RDL.')
       + feat(ICON.clock, 'blue', 'Lange Pausen bei Grundübungen', `Grundübungen ${state.settings.rest + 60} Sek., Isolationsübungen ${state.settings.rest} Sek. – mehr Pause heißt mehr Leistung im nächsten Satz.`)
-      + feat(ICON.heart, 'red', 'Fitness in jedem Training', 'Ca. 12 Min. ohne Cardio-Geräte: Zirkel, EMOM, Tabata und Hantel-Komplexe mit Kurzhanteln und Kabel. Bringt den Puls hoch und verbessert Kondition und Kraftausdauer.')
+      + feat(ICON.heart, 'red', 'Ausdauer nach dem Gerätetraining', 'Ca. 12 Min. nur mit Matte, Körpergewicht, Kurzhanteln und Kettlebells: Zirkel, EMOM, Tabata und Hantel-Komplexe. Bringt den Puls hoch und verbessert Kondition und Kraftausdauer.')
       + feat(ICON.info, 'blue', 'Stabiler Rumpf & beweglich', 'Rumpfübungen wie Pallof Press, Holzhacker und Farmer\'s Walk plus Mobilität beim Aufwärmen – für eine gute Haltung und einen gesunden Rücken.')),
       'Muskelaufbau inspiriert von evidenzbasierten Coaches wie Jeff Nippard, Brad Schoenfeld und Mike Israetel, ergänzt um Ausdauer und Kraftausdauer – angepasst an 2× 60 Min. pro Woche.')
     + section('So passt sich dein Plan an', list(

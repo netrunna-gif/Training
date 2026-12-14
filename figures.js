@@ -720,6 +720,18 @@ const FIG = (() => {
     },
   };
 
+  // Zusätzliche Übungen (nur Anleitungstexte)
+  Object.assign(P, {
+    renegade: { a: P.taps.a, b: P.taps.b, muscles: 'Rücken, Rumpf, Schultern, Arme',
+      steps: ['Liegestützposition, Hände auf zwei Kurzhanteln, Füße etwas breiter.', 'Eine Hantel zur Hüfte ziehen, die Hüfte bleibt ruhig und gerade.', 'Abstellen und Seite wechseln. Leichter: auf den Knien.'] },
+    twist: { a: P.fwd_fold.a, b: P.fwd_fold.a, muscles: 'Schräge Bauchmuskeln, Rumpf',
+      steps: ['Auf die Matte setzen, Knie gebeugt, Oberkörper leicht zurücklehnen.', 'Kurzhantel mit beiden Händen halten und von Seite zu Seite führen.', 'Langsam und kontrolliert, der Rücken bleibt lang. Leichter: Füße am Boden.'] },
+    db_chop: { a: P.squat.a, b: P.squat.a, muscles: 'Schräge Bauchmuskeln, Rumpf, Schultern',
+      steps: ['Schulterbreit stehen, Kurzhantel mit beiden Händen über einer Schulter.', 'Diagonal nach unten zum gegenüberliegenden Knie führen, dabei leicht in die Knie gehen.', 'Kontrolliert zurück. Wiederholungen pro Seite.'] },
+    halo: { a: P.ohp_stand.a, b: P.ohp_stand.a, muscles: 'Schultern, Rumpf',
+      steps: ['Aufrecht stehen, Kettlebell kopfüber am Griff vor der Brust halten.', 'Langsam eng um den Kopf kreisen.', 'Bauch und Po fest, Oberkörper bleibt ruhig. Richtung wechseln.'] },
+  });
+
   // ---------- Übung -> Muster + Geräte ----------
   const plate = (at = 'hnd', r = 12, extra = {}) => ({ t: 'plate', at, r, layer: 'front', ...extra });
   const db = (at = 'hnd') => ({ t: 'db', at, layer: 'front' });
@@ -797,6 +809,7 @@ const FIG = (() => {
     woodchop_fit: ['woodchop'],
     rdl_fit: ['hinge', [db()]],
     db_row_bent: ['row_bent', [db()]],
+    renegade_row: ['renegade'], russian_twist: ['twist'], db_woodchop: ['db_chop'], kb_halo: ['halo'],
     // Körpergewicht
     squat_bw: ['squat_bw'], squat_pause: ['squat_bw'], jump_squat: ['jump_squat'], split_squat: ['lunge'],
     reverse_lunge: ['lunge'], lateral_lunge: ['lateral_lunge'], jump_lunge: ['lunge'],

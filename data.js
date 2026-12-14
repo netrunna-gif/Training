@@ -208,29 +208,33 @@ const WORKOUTS = {
 // Übungen für Zirkel/Kraftausdauer und Cardio-Geräte (nur für Anleitung & Figur, ohne Gewichtsprogression)
 const FIT_EX = {
   thruster:  { name: 'Thruster (Kurzhanteln)', type: 'free', tip: 'Aus der Kniebeuge mit Schwung direkt über den Kopf drücken – eine fließende Bewegung.' },
-  db_swing:  { name: 'Kurzhantel-Swing', type: 'free', tip: 'Hantel mit beiden Händen, Kraft kommt aus der Hüfte – nicht aus den Armen. Rücken gerade.' },
-  farmer:    { name: "Farmer's Walk (Kurzhanteln)", type: 'free', tip: 'Schwere Hanteln, aufrecht gehen, Schultern nach hinten-unten, Bauch fest.' },
+  db_swing:  { name: 'Kettlebell-Swing', type: 'free', tip: 'Kettlebell (oder Kurzhantel) mit beiden Händen, Kraft kommt aus der Hüfte – nicht aus den Armen. Rücken gerade.' },
+  farmer:    { name: "Farmer's Walk (Kurzhanteln/Kettlebells)", type: 'free', tip: 'Schwere Hanteln, aufrecht gehen, Schultern nach hinten-unten, Bauch fest.' },
   cable_row_stand: { name: 'Rudern stehend am Kabel', type: 'cable', tip: 'Leicht in die Knie, Griff zum Bauch ziehen, Schulterblätter zusammen.' },
   db_push_press: { name: 'Push Press (Kurzhanteln)', type: 'free', tip: 'Kurz in die Knie federn und den Schwung nutzen, um die Hanteln nach oben zu drücken.' },
-  goblet_fit:{ name: 'Goblet Squat (Kurzhantel)', type: 'free', tip: 'Hantel vor der Brust, tief und aufrecht in die Hocke.' },
+  goblet_fit:{ name: 'Goblet Squat (Kettlebell/Kurzhantel)', type: 'free', tip: 'Gewicht vor der Brust, tief und aufrecht in die Hocke.' },
   pallof_fit:{ name: 'Pallof Press (Kabel)', type: 'cable', tip: 'Griff vor die Brust, nach vorne drücken, Rumpf bleibt stabil.' },
   woodchop_fit: { name: 'Holzhacker (Kabel)', type: 'cable', tip: 'Diagonal von oben nach unten ziehen, Kraft aus Hüfte und Rumpf.' },
   rdl_fit:   { name: 'Rumänisches Kreuzheben (Kurzhanteln)', type: 'free', tip: 'Hüfte nach hinten, Rücken gerade, Hanteln am Bein entlang.' },
   db_row_bent: { name: 'Rudern vorgebeugt (Kurzhanteln)', type: 'free', tip: 'Oberkörper nach vorne geneigt, Hanteln zum Bauch ziehen.' },
+  renegade_row: { name: 'Renegade Row (Kurzhanteln, Matte)', type: 'free', tip: 'Liegestützposition auf den Hanteln, abwechselnd eine Hantel zur Hüfte ziehen – Hüfte ruhig halten. Leichter: auf den Knien.' },
+  russian_twist: { name: 'Russian Twist (Kurzhantel, Matte)', type: 'free', tip: 'Sitzend, Oberkörper leicht zurückgelehnt, Hantel von Seite zu Seite führen. Leichter: Füße am Boden.' },
+  db_woodchop: { name: 'Holzhacker mit Kurzhantel', type: 'free', tip: 'Hantel diagonal von oben (über der Schulter) nach unten zum anderen Knie führen, Drehung aus Hüfte und Rumpf.' },
+  kb_halo:   { name: 'Kettlebell Halo', type: 'free', tip: 'Kettlebell am Griff, langsam eng um den Kopf kreisen, Bauch und Po fest.' },
 };
 
-// Fitness-Block am Ende jedes Trainings (ca. 12 Min.) – ohne Cardio-Geräte, nur Kurzhanteln und Kabelzug.
+// Ausdauer-Einheit nach dem Gerätetraining (ca. 12 Min.) – nur Matte, Körpergewicht, Kurzhanteln und Kettlebells.
 // Wechselt jedes Training. value: was du einträgst, um dich zu verbessern.
 const FITNESS = [
   { id: 'circuit1', timer: { type: 'interval', rounds: 4, work: 40, rest: 20, roundRest: 60 }, kind: 'Zirkel', name: 'Kraft-Ausdauer-Zirkel', value: 'Runden',
     detail: '3–4 Runden: je 40 Sek. Arbeit, 20 Sek. Pause. Nach jeder Runde 1 Min. Pause.',
-    items: [{ id: 'thruster', dose: '40 Sek.' }, { id: 'cable_row_stand', dose: '40 Sek.' }, { id: 'db_swing', dose: '40 Sek.' }, { id: 'farmer', dose: '40 Sek.' }] },
+    items: [{ id: 'thruster', dose: '40 Sek.' }, { id: 'renegade_row', dose: '40 Sek.' }, { id: 'db_swing', dose: '40 Sek.' }, { id: 'farmer', dose: '40 Sek.' }] },
   { id: 'emom', timer: { type: 'emom', minutes: 12 }, kind: 'Intervalle', name: 'EMOM 12 Minuten', value: 'Runden geschafft',
     detail: 'Jede volle Minute startest du neu: Minute 1 Swings, Minute 2 Thruster, immer im Wechsel. Rest der Minute = Pause.',
     items: [{ id: 'db_swing', dose: '12 Wdh. (ungerade Minuten)' }, { id: 'thruster', dose: '8 Wdh. (gerade Minuten)' }] },
   { id: 'circuit2', timer: { type: 'reps', rounds: 3, rest: 0, roundRest: 60 }, kind: 'Zirkel', name: 'Rumpf- und Ganzkörper-Zirkel', value: 'Runden',
     detail: '3 Runden: 10–12 Wdh. pro Übung, möglichst ohne Pause, 1 Min. Pause nach jeder Runde.',
-    items: [{ id: 'goblet_fit', dose: '12 Wdh.' }, { id: 'db_push_press', dose: '10 Wdh.' }, { id: 'pallof_fit', dose: '10 je Seite' }, { id: 'woodchop_fit', dose: '10 je Seite' }] },
+    items: [{ id: 'goblet_fit', dose: '12 Wdh.' }, { id: 'db_push_press', dose: '10 Wdh.' }, { id: 'russian_twist', dose: '10 je Seite' }, { id: 'db_woodchop', dose: '10 je Seite' }] },
   { id: 'complex', timer: { type: 'reps', rounds: 5, rest: 0, roundRest: 60 }, kind: 'Hantel-Komplex', name: 'Kurzhantel-Komplex', value: 'Runden',
     detail: 'Die 4 Übungen direkt hintereinander, ohne die Hanteln abzulegen = 1 Runde. 1 Min. Pause, 4–5 Runden. Leichte Hanteln!',
     items: [{ id: 'rdl_fit', dose: '8 Wdh.' }, { id: 'db_row_bent', dose: '8 Wdh.' }, { id: 'db_push_press', dose: '8 Wdh.' }, { id: 'goblet_fit', dose: '8 Wdh.' }] },
@@ -239,7 +243,10 @@ const FITNESS = [
     items: [{ id: 'db_swing', dose: 'Block 1: 8 × 20 Sek.' }, { id: 'thruster', dose: 'Block 2: 8 × 20 Sek.' }] },
   { id: 'carry', timer: { type: 'reps', rounds: 4, rest: 0, roundRest: 60 }, kind: 'Rumpf & Griff', name: 'Tragen & Rumpf-Zirkel', value: 'Runden',
     detail: '3–4 Runden ohne lange Pausen, 1 Min. Pause nach jeder Runde.',
-    items: [{ id: 'farmer', dose: '40 m bzw. 45 Sek.', sec: 45 }, { id: 'woodchop_fit', dose: '10 je Seite' }, { id: 'cable_row_stand', dose: '15 Wdh.' }, { id: 'pallof_fit', dose: '10 je Seite' }] },
+    items: [{ id: 'farmer', dose: '40 m bzw. 45 Sek.', sec: 45 }, { id: 'kb_halo', dose: '5 je Richtung' }, { id: 'renegade_row', dose: '8 je Seite' }, { id: 'plank_fit', dose: '45 Sek.', sec: 45 }] },
+  { id: 'kb_bw', timer: { type: 'interval', rounds: 4, work: 40, rest: 20, roundRest: 60 }, kind: 'Zirkel', name: 'Kettlebell & Körpergewicht', value: 'Runden',
+    detail: '4 Runden: je 40 Sek. Arbeit, 20 Sek. Pause. Nach jeder Runde 1 Min. Pause.',
+    items: [{ id: 'db_swing', dose: '40 Sek.' }, { id: 'burpee', dose: '40 Sek.' }, { id: 'goblet_fit', dose: '40 Sek.' }, { id: 'mountain_climber', dose: '40 Sek.' }] },
   // ältere Blöcke (nur für alte Verlaufseinträge)
   { id: 'bike_int', legacy: true, kind: 'Intervalle', name: 'Intervalle auf dem Rad', value: 'Intervalle', detail: '', items: [] },
   { id: 'cross', legacy: true, kind: 'Ausdauer', name: 'Crosstrainer', value: 'Minuten', detail: '', items: [] },
